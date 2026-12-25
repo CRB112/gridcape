@@ -1,0 +1,56 @@
+[build-system]
+requires = ["scikit-build-core>=0.11", "pybind11>=3"]
+build-backend = "scikit_build_core.build"
+
+[project]
+name = "gridcape"
+version = "0.1.0.dev0"
+description = "CAPE and CIN for every point on a weather map, checked against MetPy"
+readme = "README.md"
+license = "BSD-3-Clause"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+dependencies = ["numpy>=1.25"]
+
+[dependency-groups]
+build = ["scikit-build-core>=0.11", "pybind11>=3", "cmake", "ninja"]
+dev = [
+    {include-group = "build"},
+    "asv",
+    "eccodes",
+    "eccodeslib; sys_platform != 'win32'",  # the compiled half of eccodes
+    "metpy==1.7.1",  # the version gridcape has to match
+    "netcdf4",
+    "pytest",
+    "requests",
+    "ruff",
+    "siphon",
+    "xarray",
+]
+
+[tool.uv]
+# uv's own Python includes the C++ headers. Linux system Pythons often leave them out.
+python-preference = "only-managed"
+# Lets importing gridcape recompile the C++ whenever it has changed.
+no-build-isolation-package = ["gridcape"]
+
+[tool.scikit-build]
+build-dir = "build/{wheel_tag}"
+editable.rebuild = true
+editable.verbose = false
+sdist.exclude = ["data", "web", ".github"]
+
+[tool.cibuildwheel]
+build = "cp311-* cp312-* cp313-* cp314-*"
+skip = "*-musllinux_* *_i686 *-win32"
+test-command = "python -c \"import gridcape\""
+
+[tool.pytest.ini_options]
+testpaths = ["tests/test_steps.py", "tests/test_map.py"]  # steps first
+filterwarnings = ["error"]
+
+[tool.ruff]
+line-length = 95
+
+[tool.ruff.lint]
+select = ["A", "B", "E", "F", "I", "N", "NPY", "SIM", "UP", "W"]

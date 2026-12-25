@@ -1,0 +1,11 @@
+.venv/
+.emsdk/
+build/
+dist/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.asv/
+data/latest.nc
+web/gridcape.mjs
+web/gridcape.wasm
