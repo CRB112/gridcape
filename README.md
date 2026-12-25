@@ -53,5 +53,7 @@ calculate CAPE quickly.
 
 ## Credits
 
+The math is a C++ translation of MetPy's CAPE code, by the MetPy Developers (BSD-3).
+
 The build files, data scripts, tests and CI were set up with Claude Code. Weather data is
 from NOAA's GFS model.
