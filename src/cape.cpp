@@ -1,5 +1,3 @@
-// The storm energy math. Work from top to bottom: each function uses the ones above it.
-// See cape.hpp for what each one has to match, and constants.hpp for MetPy's constants.
 #include "cape.hpp"
 
 #include <cmath>
@@ -9,7 +7,20 @@
 namespace gridcape {
 
 double saturation_vapor_pressure(double temperature) {
-    return NAN;  // TODO
+    //How much more heat liquid water holds than vapor -- a constant for intensive purposes
+    const double heat_difference = Cp_l - Cp_v;
+
+    //Energy required to evaporate water at the given temperature
+    const double latent_heat = Lv - heat_difference * (temperature - T0);
+
+    //Intermediate steps -- Can be reduced to a single line, but strewn out for
+    //Readability sake
+    const double pow = std::pow(T0 / temperature, heat_difference / Rv);
+    const double exponent_top = (Lv / T0 - latent_heat / temperature) / Rv;
+    const double exp = std::exp(exponent_top);
+    
+    
+    return sat_pressure_0c * pow * exp;
 }
 
 double saturation_mixing_ratio(double pressure, double temperature) {
