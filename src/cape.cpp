@@ -33,7 +33,7 @@ double saturation_mixing_ratio(double pressure, double temperature) {
 }
 
 double virtual_temperature(double temperature, double mixing_ratio) {
-    return NAN;  // TODO
+    return temperature * (mixing_ratio + epsilon) / (epsilon * (1 + mixing_ratio));
 }
 
 Level lcl(double pressure, double temperature, double dewpoint) {
