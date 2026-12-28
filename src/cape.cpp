@@ -24,7 +24,12 @@ double saturation_vapor_pressure(double temperature) {
 }
 
 double saturation_mixing_ratio(double pressure, double temperature) {
-    return NAN;  // TODO
+    const double vapor_pressure = saturation_vapor_pressure(temperature);
+
+    if (vapor_pressure >= pressure) 
+        return NAN;
+
+    return epsilon * vapor_pressure / (pressure - vapor_pressure);
 }
 
 double virtual_temperature(double temperature, double mixing_ratio) {
