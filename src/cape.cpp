@@ -2,6 +2,8 @@
 
 #include <cmath>
 
+#include <algorithm>
+
 #include "constants.hpp"
 
 namespace gridcape {
@@ -19,6 +21,15 @@ static double lampert_w(double x) {
         if (std::abs(step) < 1e-13 * std::abs(w)) break;
     }
     return w;
+}
+static double moist_slope(double lnp, double temp) {
+    const double r = saturation_mixing_ratio(std::exp(lnp), temp);
+
+    const double top = Rd * temp + Lv * r;
+    const double bottom = Cp_d + (Lv * Lv * r * epsilon) / (Rd * temp * temp);
+
+    return top / bottom;
+
 }
 
 double saturation_vapor_pressure(double temperature) {
@@ -79,6 +90,24 @@ double dry_lapse(double pressure, double temperature, double reference_pressure)
 }
 
 double moist_lapse(double pressure, double temperature, double reference_pressure) {    
+    double x = std::log(reference_pressure);
+    const double distance = std::log(pressure) - x;
+
+    const int steps = std::max(1, static_cast<int>(std::round(std::abs(distance) / .02)));
+    const double h = distance / steps;
+
+    double t = temperature;
+    for (int i{}; i < steps; ++i) {
+        const double k1 = moist_slope(x, t);
+        const double k2 = moist_slope(x + h/2, t + h/2 * k1);
+        const double k3 = moist_slope(x + h/2, t + h/2 * k2);
+        const double k4 = moist_slope(x + h, t + h * k3);
+        
+        t = t + h/6 * (k1 + 2*k2 + 2*k3 + k4);
+        x += h;
+    }
+    return t;
+
 }
 
 CapeCin surface_based_cape_cin(const double* pressure, const double* temperature,
