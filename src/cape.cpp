@@ -6,6 +6,21 @@
 
 namespace gridcape {
 
+//Helper functions
+static double lampert_w(double x) {
+    //Pick a starting number
+    double w = std::log(-x) - std::log(-std::log(-x));
+
+    //Make small incremental steps
+    for (int i{}; i < 50; ++i) {
+        const double e_w = std::exp(w);
+        const double step = (w * e_w - x) / (e_w * (w + 1));
+        w = w - step;
+        if (std::abs(step) < 1e-13 * std::abs(w)) break;
+    }
+    return w;
+}
+
 double saturation_vapor_pressure(double temperature) {
     //How much more heat liquid water holds than vapor -- a constant for intensive purposes
     const double heat_difference = Cp_l - Cp_v;
@@ -37,20 +52,39 @@ double virtual_temperature(double temperature, double mixing_ratio) {
 }
 
 Level lcl(double pressure, double temperature, double dewpoint) {
-    return {NAN, NAN};  // TODO
+    const double mix = saturation_mixing_ratio(pressure, dewpoint);
+    const double q = mix / (1 + mix);
+
+    //Heat capacity / gas constant for THIS moist air
+    const double k = (Cp_d + q * (Cp_v - Cp_d)) / (Rd + q * (Rv - Rd));
+    //relative humidity - {0-1}
+    const double rh = saturation_vapor_pressure(dewpoint) / saturation_vapor_pressure(temperature);
+
+    const double heat_diff = Cp_l - Cp_v;
+    const double a = k + heat_diff / Rv;
+    const double b = -(Lv + heat_diff * T0) / (Rv * temperature);
+    const double c = b / a;
+
+    const double w = lampert_w(std::pow(rh, 1 / a) * c * std::exp(c));
+
+    const double lcl_temp = c / w * temperature;
+    const double lcl_pressure = pressure * std::pow(lcl_temp / temperature, k);
+
+    return {lcl_pressure, lcl_temp};
+
 }
 
 double dry_lapse(double pressure, double temperature, double reference_pressure) {
-    return NAN;  // TODO
+    return temperature * std::pow(pressure / reference_pressure, kappa);
 }
 
-double moist_lapse(double pressure, double temperature, double reference_pressure) {
-    return NAN;  // TODO
+double moist_lapse(double pressure, double temperature, double reference_pressure) {    
 }
 
 CapeCin surface_based_cape_cin(const double* pressure, const double* temperature,
                                const double* dewpoint, int n) {
     return {NAN, NAN};  // TODO
 }
+
 
 }  // namespace gridcape
