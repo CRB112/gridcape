@@ -1,9 +1,7 @@
 #include "cape.hpp"
-
 #include <cmath>
-
 #include <algorithm>
-
+#include <vector>
 #include "constants.hpp"
 
 namespace gridcape {
@@ -112,7 +110,121 @@ double moist_lapse(double pressure, double temperature, double reference_pressur
 
 CapeCin surface_based_cape_cin(const double* pressure, const double* temperature,
                                const double* dewpoint, int n) {
-    return {NAN, NAN};  // TODO
+    const Level cloud = lcl(*pressure, *temperature, *dewpoint);
+    const double surface_mix = saturation_mixing_ratio(*pressure, *dewpoint);
+
+    std::vector<double> ps, diff;
+
+    auto add_row = [&](double p, double air_t, double air_td, double parcel_t, double parcel_mix){
+        const double air_v = virtual_temperature(air_t, saturation_mixing_ratio(p, air_td));
+        const double parcel_v = virtual_temperature(parcel_t, parcel_mix);
+        ps.push_back(p);
+        diff.push_back(parcel_v - air_v);
+    };
+
+    //Ground row
+    add_row(pressure[0], temperature[0], dewpoint[0], temperature[0],  surface_mix);
+
+    //Preparing for the main loop
+    bool in_cloud = false;
+    double last_temp;
+    double last_pressure;
+
+    for (int i{1}; i < n; ++i) {
+        if (!in_cloud && pressure[i] <= cloud.pressure) {
+            double f = (cloud.pressure - pressure[i-1]) / (pressure[i] - pressure[i-1]);
+            double air_temp = temperature[i-1] + f * (temperature[i] - temperature[i-1]);
+            double air_temp_dew = dewpoint[i-1] + f * (dewpoint[i] - dewpoint[i-1]);
+
+            add_row(cloud.pressure, air_temp, air_temp_dew, cloud.temperature, saturation_mixing_ratio(cloud.pressure, cloud.temperature));
+
+            in_cloud = true;
+            last_pressure = cloud.pressure;
+            last_temp = dry_lapse(cloud.pressure, temperature[0], pressure[0]);
+        }
+
+        double parcel_temp = 0;
+        double parcel_mix = 0;
+
+        if (in_cloud) {
+            parcel_temp = moist_lapse(pressure[i], last_temp, last_pressure);
+            parcel_mix = saturation_mixing_ratio(pressure[i], parcel_temp);
+
+            last_pressure = pressure[i];
+            last_temp = parcel_temp;
+        }
+        else {
+            parcel_temp = dry_lapse(pressure[i], temperature[0], pressure[0]);
+            parcel_mix = surface_mix;
+        }
+
+        add_row(pressure[i], temperature[i], dewpoint[i], parcel_temp, parcel_mix);
+    }
+
+    double start = lcl(pressure[0], virtual_temperature(temperature[0], surface_mix), dewpoint[0]).pressure;
+    std::vector<double> xs, ys;
+    double lfc = 0, last_up = 0, last_down = 0;
+    bool warm_above = false;
+    const int rows = static_cast<int>(ps.size());
+
+    for (int i{}; i < rows; ++i) {
+        xs.push_back(ps[i]);
+        ys.push_back(diff[i]);
+
+        if (ps[i] < start && diff[i] > 0) 
+            warm_above = true;
+
+        if (i == 0 || i == rows - 1)
+            continue;
+
+        if ((diff[i] > 0) == (diff[i+1] > 0))
+            continue;
+
+        double f = diff[i] / (diff[i] - diff[i+1]);
+        double cross = std::exp(std::log(ps[i]) + f * (std::log(ps[i+1]) - std::log(ps[i])));
+        xs.push_back(cross);
+        ys.push_back(0);
+
+        if (diff[i+1] > 0) {
+            last_up = cross;
+            if (lfc == 0 && cross < start)
+                lfc = cross;
+        }
+        else {
+            last_down = cross;
+        }
+    }
+
+    if (lfc == 0) {
+        if (last_up == 0) {
+            if (warm_above) lfc = start;
+        }
+        else if (last_down <= start) {
+            lfc = start;
+        }
+    }
+
+    if (lfc == 0) 
+        return {0,0};
+
+    double el = ps.back();
+    if (diff.back() <= 0 && last_down > 0 && last_down < start)
+        el = last_down;
+
+    double cape = 0;
+    double cin = 0;
+    for (int i{}; i < xs.size() - 1; ++i) {
+        double area = Rd * (ys[i] + ys[i + 1]) / 2 * std::log(xs[i] / xs[i+1]);
+
+        if (xs[i] <= lfc * 1.00001 && xs[i+1] >= el * .99999)
+            cape += area;
+        if (xs[i+1] >= lfc * .99999)
+            cin += area;
+    }
+    return {cape, std::min(cin, 0.0)};
+
+
+
 }
 
 
