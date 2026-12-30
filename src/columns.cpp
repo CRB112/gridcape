@@ -29,3 +29,20 @@ extern "C" void cape_cin_columns(const double* pressure, const double* temperatu
         cin[c] = result.cin;
     }
 }
+
+extern "C" void parcel_path(const double* pressure, int n, double temperature, double dewpoint,
+                            double* path) {
+    const gridcape::Level cloud = gridcape::lcl(pressure[0], temperature, dewpoint);
+    double last_p = cloud.pressure;
+    double last_t = gridcape::dry_lapse(cloud.pressure, temperature, pressure[0]);
+    for (int k = 0; k < n; ++k) {
+        if (pressure[k] > cloud.pressure) {
+            path[k] = gridcape::dry_lapse(pressure[k], temperature, pressure[0]);
+        } else {
+            path[k] = last_t = gridcape::moist_lapse(pressure[k], last_t, last_p);
+            last_p = pressure[k];
+        }
+    }
+    path[n] = cloud.pressure;
+    path[n + 1] = cloud.temperature;
+}

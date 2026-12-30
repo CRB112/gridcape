@@ -4,6 +4,7 @@ import json
 import subprocess
 from pathlib import Path
 
+import metpy.calc as mpcalc
 import numpy as np
 import pytest
 import xarray as xr
@@ -54,6 +55,19 @@ def test_browser_matches_python(columns):
     browser = np.array(json.loads(done.stdout), dtype=float)
     assert np.isfinite(browser).all()
     np.testing.assert_allclose(browser, gridcape.cape_cin(*some), rtol=1e-6, atol=1e-6)
+
+
+def test_chart_path_matches_metpy():
+    if not BROWSER_BUILD.exists():
+        pytest.skip("run web/build.sh first")
+    p = np.linspace(100000, 10000, 40)
+    module = (ROOT / "web" / "cape.mjs").as_uri()
+    script = (f"import {{ parcelPath }} from {json.dumps(module)};"
+              f"console.log(JSON.stringify([...parcelPath({p.tolist()}, 303, 295).path]))")
+    done = subprocess.run(["node", "--input-type=module", "-e", script], text=True,
+                          capture_output=True, check=True)
+    expected = mpcalc.parcel_profile(p * units.Pa, 303 * units.K, 295 * units.K).m_as("K")
+    np.testing.assert_allclose(json.loads(done.stdout), expected, atol=1e-2)
 
 
 def test_units_and_shape(columns):

@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>gridcape: storm energy on a weather map</title>
+<meta name="description" content="Storm energy (CAPE) for 24,341 points across the US, calculated in your browser by C++ and checked against MetPy.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M9 1 3 9h4l-1 6 7-9H9z' fill='%23c4551b'/></svg>">
+<link rel="stylesheet" href="page.css">
+</head>
+<body>
+<header>
+  <h1>Where could storms grow?</h1>
+  <p>The colors show <strong>CAPE</strong>, the energy that rising air can turn into a
+    thunderstorm. This is August 6, 2024 at 18:00 UTC (2 pm Eastern). Pick any point to see why.</p>
+</header>
+
+<main>
+  <section class="map" aria-labelledby="map-title">
+    <h2 id="map-title" class="sr">Map of storm energy</h2>
+    <div id="map" tabindex="0" role="application" aria-describedby="map-help"
+         aria-label="Map of storm energy across the United States">
+      <canvas id="field"></canvas>
+      <svg id="marker" viewBox="-14 -14 28 28" aria-hidden="true"><circle r="9"/><circle r="9"/></svg>
+      <div id="tip" hidden></div>
+    </div>
+    <p id="map-help" class="sr">Use the arrow keys to move the selected point.</p>
+    <ul id="legend" aria-label="CAPE, in joules per kilogram"></ul>
+    <p id="status" role="status">Loading the map…</p>
+
+    <fieldset id="controls" disabled>
+      <legend>Change the air at the ground, everywhere on the map</legend>
+      <label for="warmer">Temperature <output id="warmer-out" for="warmer"></output></label>
+      <input id="warmer" type="range" min="-8" max="8" step="0.5" value="0">
+      <label for="wetter">Dewpoint (humidity) <output id="wetter-out" for="wetter"></output></label>
+      <input id="wetter" type="range" min="-8" max="8" step="0.5" value="0">
+      <button id="reset" type="button">Reset</button>
+    </fieldset>
+  </section>
+
+  <section class="point" aria-labelledby="place">
+    <h2 id="place">Selected point</h2>
+    <dl>
+      <div><dt>CAPE</dt><dd><span id="cape">–</span> <small>J/kg</small></dd><dd id="cape-note"></dd></div>
+      <div><dt>CIN</dt><dd><span id="cin">–</span> <small>J/kg</small></dd><dd id="cin-note"></dd></div>
+    </dl>
+    <div id="chart"></div>
+    <ul class="key">
+      <li><i class="air"></i>Surrounding air</li>
+      <li><i class="dew"></i>Dewpoint</li>
+      <li><i class="parcel"></i>Air lifted from the ground</li>
+      <li><i class="warm"></i>Lifted air is warmer</li>
+    </ul>
+    <details>
+      <summary>Show these numbers as a table</summary>
+      <div class="scroll"><table>
+        <thead><tr><th scope="col">Pressure (hPa)</th><th scope="col">Air (°C)</th>
+          <th scope="col">Dewpoint (°C)</th><th scope="col">Lifted air (°C)</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table></div>
+    </details>
+  </section>
+</main>
+
+<section class="notes">
+  <h2>How to read this</h2>
+  <p>Take some air at the ground and push it up. It cools as it rises, and more slowly once cloud
+    forms in it. Wherever it is still warmer than the air around it, it floats upward by itself.
+    Adding up that extra warmth gives <strong>CAPE</strong>. <strong>CIN</strong> is the push
+    needed to get it started, so a large negative CIN can stop storms even where CAPE is high.</p>
+  <p>High CAPE does not mean a storm happened. Storms also need something to lift the air.</p>
+  <p>The chart is a skew-T: temperature lines lean to the right, which makes the two paths easier
+    to compare. Its shading uses plain temperature. The CAPE number also accounts for humidity
+    making air lighter, so the two can differ slightly.</p>
+  <h2>How it works</h2>
+  <p>Your browser runs the C++ itself, on all 24,341 points. No server does the math. For this
+    map, every point is within 1 J/kg or 1% of
+    <a href="https://github.com/Unidata/MetPy">MetPy</a> 1.7.1, the Python library whose method it
+    follows. The code is on <a href="https://github.com/CRB112/gridcape">GitHub</a>.</p>
+  <p class="credit">Weather data: NOAA GFS model. Borders: Natural Earth.</p>
+</section>
+<noscript><p class="notes">This page needs JavaScript to run the calculation.</p></noscript>
+<script type="module" src="page.mjs"></script>
+</body>
+</html>

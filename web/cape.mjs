@@ -21,3 +21,18 @@ export function capeCin(pressure, temperature, dewpoint, nlev) {
     wasm._free(start);
   }
 }
+
+// Temperature of air lifted from the surface to each pressure (surface first), and its LCL.
+export function parcelPath(pressure, temperature, dewpoint) {
+  const n = pressure.length;
+  const start = wasm._malloc((2 * n + 2) * 8);
+  if (!start) throw new Error("out of memory");
+  try {
+    wasm.HEAPF64.set(pressure, start / 8);
+    wasm._parcel_path(start, n, temperature, dewpoint, start + n * 8);
+    const out = wasm.HEAPF64.slice(start / 8 + n, start / 8 + 2 * n + 2);
+    return { path: out.slice(0, n), lcl: { pressure: out[n], temperature: out[n + 1] } };
+  } finally {
+    wasm._free(start);
+  }
+}

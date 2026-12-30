@@ -59,3 +59,9 @@ CapeCin surface_based_cape_cin(const double* pressure, const double* temperature
 extern "C" void cape_cin_columns(const double* pressure, const double* temperature,
                                  const double* dewpoint, int ncol, int nlev, double* cape,
                                  double* cin);
+
+// The path of air lifted from the surface, for the web page's chart. In columns.cpp.
+// Fills path with the temperature at each of n pressures (surface first, decreasing), then
+// the pressure and temperature of the LCL, so path needs room for n + 2 values.
+extern "C" void parcel_path(const double* pressure, int n, double temperature, double dewpoint,
+                            double* path);

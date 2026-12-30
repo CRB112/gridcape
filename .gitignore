@@ -9,3 +9,4 @@ __pycache__/
 data/latest.nc
 web/gridcape.mjs
 web/gridcape.wasm
+web/storm.bin
