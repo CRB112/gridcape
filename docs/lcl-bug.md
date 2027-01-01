@@ -1,8 +1,8 @@
 # How much does MetPy's LFC bug change the storm map?
 
-**Not measured yet: run `uv run scripts/lcl_bug.py`.** The machine this was written on had no
-Python environment with MetPy, so this page explains the question and the method but has no
-results. Every number below comes from MetPy's code or from PR 4067, not from this map.
+**In short:** on the August 6, 2024 map, the proposed fix changes CAPE or CIN by more than
+1 J/kg or 1% in 9,076 of 24,341 columns (37%). Half of the CAPE changes are under 17 J/kg. The
+largest is 552 J/kg.
 
 ## The words
 
@@ -41,7 +41,40 @@ CIN, the five biggest changes, and one typical column to check by hand with
 
 ## Results
 
-Not measured yet.
+Measured January 1, 2027, with MetPy 1.7.1.
+
+| | Columns changed | Median change | Largest change | Up | Down |
+|---|---|---|---|---|---|
+| CAPE | 11,918 (49%) | 16.6 J/kg | 552.1 J/kg | 11,834 | 84 |
+| CIN | 796 (3%) | 0.3 J/kg | 96.8 J/kg | 78 | 718 |
+
+The medians and largest changes ignore the sign, and count only the columns that changed.
+
+The five biggest changes:
+
+| Column | Latitude | Longitude | CAPE before | CAPE after |
+|---|---|---|---|---|
+| 16809 | 32.75 | -80.00 | 23.3 | 575.4 |
+| 16567 | 33.00 | -80.25 | 16.8 | 558.6 |
+| 16109 | 33.50 | -74.25 | 6.3 | 474.9 |
+| 22490 | 26.75 | -105.75 | 33.3 | 292.3 |
+| 3109 | 47.00 | -70.75 | 0.6 | 237.6 |
+
+The 11,918 CAPE changes come from three situations:
+
+- **The LFC sits at the too-high LCL (10,836 columns).** This is the lost slice described above.
+  The fix always adds CAPE here, 124 J/kg at most.
+- **MetPy finds no LFC at all (946 columns),** so it reports zero CAPE.
+- **The LFC jumps to a much higher level (136 columns).** The bubble turns warmer than the air
+  just below the too-high LCL, so MetPy skips that point and uses the next one up. All five of
+  the biggest changes are this kind. In column 16809 the LFC is at 285 hPa with the bug and
+  979 hPa without it, so nearly all of the CAPE is missed.
+
+The 84 drops in CAPE are also jumps. There, a cold layer that was counted as CIN moves into CAPE.
+In column 8115, CAPE goes from 206.6 to 109.3 while CIN goes from -96.8 to 0.
+
+To check the script, the energy between the two LFCs was added up separately for columns 4699 (a
+typical one), 16809 and 8115. It matches the script's change in CAPE to 0.001 J/kg in all three.
 
 ## Why the answer will be uncertain
 

@@ -125,6 +125,7 @@ uv run scripts/prepare_data.py latest         # download the newest forecast
 | `src/columns.cpp` | Runs the math on every column |
 | `src/python.cpp`, `src/gridcape/` | The Python package |
 | `web/` | The web page, and the build that compiles the C++ for it |
+| `docs/lcl-bug.md` | How much a known MetPy 1.7.1 bug changes this map |
 | `docs/release.md` | How to publish a release |
 | `data/storm.nc` | US map for August 6, 2024 18z: 24,341 columns from the GFS model |
 | `data/storm_metpy.nc` | MetPy's answers for that map |
@@ -141,5 +142,6 @@ calculate CAPE quickly.
 
 The math is a C++ translation of MetPy's CAPE code, by the MetPy Developers (BSD-3).
 
-The build files, data scripts, tests, CI and web page were set up with Claude Code. Weather data is
-from NOAA's GFS model. Borders on the web page are from Natural Earth.
+The math in `src/cape.cpp` was written by hand. Claude Code wrote the rest: the other files in
+`src/` (including `parcel_path`, which draws the web page's chart line), the build files, data
+scripts, tests, CI, docs and web page. Weather data is from NOAA's GFS model. Borders on the web page are from Natural Earth.
