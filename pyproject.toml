@@ -43,7 +43,7 @@ sdist.exclude = ["data", "docs", "web", ".github"]
 [tool.cibuildwheel]
 build = "cp311-* cp312-* cp313-* cp314-*"
 skip = "*-musllinux_* *_i686 *-win32"
-test-command = "python -c \"import gridcape\""
+test-command = "python {project}/tests/check_wheel.py"
 
 [tool.pytest.ini_options]
 testpaths = ["tests/test_steps.py", "tests/test_map.py"]  # steps first
