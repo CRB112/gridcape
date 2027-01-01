@@ -4,7 +4,7 @@ build-backend = "scikit_build_core.build"
 
 [project]
 name = "gridcape"
-version = "0.1.0.dev0"
+version = "0.1.0"
 description = "CAPE and CIN for every point on a weather map, checked against MetPy"
 readme = "README.md"
 license = "BSD-3-Clause"
