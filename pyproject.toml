@@ -38,7 +38,7 @@ no-build-isolation-package = ["gridcape"]
 build-dir = "build/{wheel_tag}"
 editable.rebuild = true
 editable.verbose = false
-sdist.exclude = ["data", "web", ".github"]
+sdist.exclude = ["data", "docs", "web", ".github"]
 
 [tool.cibuildwheel]
 build = "cp311-* cp312-* cp313-* cp314-*"
