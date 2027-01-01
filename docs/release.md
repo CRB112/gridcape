@@ -5,12 +5,8 @@ done once. For later releases only steps 6 and 7 are needed.
 
 ## 0. Put everything on `main` and push it
 
-Local `main` has commits that GitHub doesn't have yet ("Add the web page", and the release
-preparation branch).
-
 ```sh
 git switch main
-git merge --ff-only sleepytoken/2026-12-31-get-gridcape-ready-to-release-as-v0-1-0
 uv run ruff check && uv run pytest
 git push origin main
 ```
@@ -72,8 +68,8 @@ Actions > Release > Run workflow, on `main`. This builds the wheels (Linux, macO
 and the source package, but the publish job is skipped.
 
 Check: the run is green and its Artifacts list `wheels-ubuntu-latest`, `wheels-macos-latest`,
-`wheels-windows-latest` and `source`. The macOS and Windows wheels have never been built
-before, so this is the first time they are tested.
+`wheels-windows-latest` and `source`. Every wheel is checked against MetPy's answer for one
+column (`tests/check_wheel.py`).
 
 ## 7. Tag v0.1.0 and publish
 
