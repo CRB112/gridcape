@@ -5,6 +5,12 @@ thunderstorms can grow, for every point on a weather map at once. It is written 
 from Python and in a web browser, and gives the same answers as
 [MetPy](https://github.com/Unidata/MetPy) 1.7.1, the standard Python weather library.
 
+That includes a known MetPy 1.7.1 bug in where the rising air starts to float, which gridcape
+copies on purpose so the answers match. On the test map, the fix proposed in
+[MetPy PR 4067](https://github.com/Unidata/MetPy/pull/4067) changes CAPE or CIN by more than
+1 J/kg or 1% in 37% of columns. [docs/lcl-bug.md](https://github.com/CRB112/gridcape/blob/main/docs/lcl-bug.md)
+has the measurements.
+
 ![The gridcape web page: a US map colored by CAPE, with the air column at one point drawn on the right](https://raw.githubusercontent.com/CRB112/gridcape/main/docs/page.png)
 
 ## What are CAPE and CIN?
@@ -28,13 +34,15 @@ you those columns for every point on a map.
 
 The web page shows CAPE over the US on August 6, 2024. Click any point to see its air column,
 or move the sliders to make the ground warmer or wetter and watch the whole map change. Your
-browser runs the C++ itself; no server does the math. It will be at
+browser runs the C++ itself; no server does the math. Open it at
 <https://crb112.github.io/gridcape/>.
 
 ## Use it from Python
 
+gridcape isn't on PyPI yet. Install it from GitHub, which needs Git and a C++ compiler:
+
 ```sh
-pip install gridcape
+pip install git+https://github.com/CRB112/gridcape
 ```
 
 ```python
@@ -98,8 +106,8 @@ On one column gridcape is about 200 times faster than MetPy.
 
 ### Working on the C++
 
-Fill in `src/cape.cpp` from top to bottom. `src/cape.hpp` says what each function has to
-match. After each change:
+The math is in `src/cape.cpp`. `src/cape.hpp` says what each function has to match. After each
+change:
 
 ```sh
 uv run pytest -x                 # recompiles, then stops at the first step that is wrong

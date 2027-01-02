@@ -78,7 +78,8 @@ typical one), 16809 and 8115. It matches the script's change in CAPE to 0.001 J/
 
 ## Why the answer will be uncertain
 
-- PR 4067 is still open and hasn't been reviewed. The fix that gets merged could be different.
+- PR 4067 is still open, and no maintainer has reviewed it yet (checked January 2, 2027). The
+  fix that gets merged could be different.
   An earlier attempt, PR 4176, was closed.
 - The script copies what the PR *does* on this path, not its exact code. It is checked
   against one of the PR's numbers, not all of them.

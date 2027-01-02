@@ -95,6 +95,8 @@ uv run --no-project --with gridcape==0.1.0 python -c "import gridcape; print(gri
 
 and <https://pypi.org/project/gridcape/> shows the README.
 
+Then change the install command in `README.md` to `pip install gridcape`.
+
 ## After the release
 
 Change `version` in `pyproject.toml` to `0.2.0.dev0`, run `uv lock`, and commit, so later
