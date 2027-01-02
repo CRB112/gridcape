@@ -82,6 +82,21 @@ The worst misses:
 
 The largest miss anywhere on the map was 0.036 J/kg for CAPE and 0.0075 J/kg for CIN.
 
+### Other days
+
+`uv run scripts/more_maps.py` repeats the comparison on four more US maps from the GFS model,
+chosen before seeing the results. Every column was again within 1 J/kg or 1% of MetPy.
+
+| Map | Columns with CAPE, of 24,341 | Highest CAPE | Largest CAPE miss | Largest CIN miss |
+|---|---:|---:|---:|---:|
+| Winter cold outbreak, January 16, 2024 12z | 6,399 | 2065 | 0.016 | 0.004 |
+| Spring, May 7, 2024 00z | 13,161 | 4903 | 0.027 | 0.003 |
+| Summer night, July 15, 2025 06z | 12,389 | 4511 | 0.031 | 0.007 |
+| Late autumn, November 20, 2024 18z | 8,586 | 2667 | 0.030 | 0.004 |
+
+CAPE and misses are in J/kg. Columns without CAPE are easier to match, because both answers are
+zero. Other regions, other models and weather balloon data haven't been tested.
+
 ## How fast is it?
 
 On the real storm map (24,341 columns, up to 22 levels each), **gridcape takes 0.49 seconds and
