@@ -84,17 +84,25 @@ The largest miss anywhere on the map was 0.036 J/kg for CAPE and 0.0075 J/kg for
 
 ## How fast is it?
 
-Measured with [asv](https://asv.readthedocs.io) (`uv run asv run`) on an AMD Ryzen 5 5500
-desktop with 16 GB of memory, running Debian 13 Linux. gridcape uses one CPU core.
+On the real storm map (24,341 columns, up to 22 levels each), **gridcape takes 0.49 seconds and
+MetPy takes 2 minutes 42 seconds**, each on one CPU core. That is 333 times faster.
 
-| Job | gridcape | MetPy 1.7.1 |
-|---|---:|---:|
-| One column (12 levels) | 36.6 µs | 7.47 ms |
-| 100 columns | 2.08 ms | not measured |
-| 1,000 columns | 20.6 ms | not measured |
-| 24,341 columns (one US map) | 502 ms | not measured |
+| Whole US map | Time | Columns per second | gridcape is faster by |
+|---|---:|---:|---:|
+| gridcape, 1 core | 0.488 s | 49,900 | |
+| MetPy 1.7.1, 12 processes (every core) | 24.4 s | 996 | 50 times |
+| MetPy 1.7.1, 1 core | 162.5 s | 150 | 333 times |
 
-On one column gridcape is about 200 times faster than MetPy.
+MetPy's `surface_based_cape_cin` takes one column at a time, so its time is for calling it once
+per column. Loading the data and attaching units are not counted. Each time is the median of
+several runs (21 for gridcape, 3 for MetPy), and the slowest and fastest runs were within 0.5%
+of each other.
+
+For a single 12-level column, gridcape takes 36.6 µs and MetPy 7.47 ms, about 200 times faster.
+
+Measured January 2, 2027 on an AMD Ryzen 5 5500 desktop (6 cores, 12 threads) with 16 GB of
+memory, running Debian 13 Linux. `uv run scripts/speed.py` repeats the map timing, and
+`uv run asv run` the single column.
 
 ## Working on gridcape
 
@@ -119,6 +127,7 @@ Other commands:
 uv run pytest -k moist_lapse                  # test one step
 uv run scripts/accuracy.py                    # whole map against MetPy, with the worst misses
 uv run scripts/metpy_answers.py --column 42   # MetPy's steps for one column
+uv run scripts/speed.py                       # whole map speed against MetPy, about 10 minutes
 uv run asv run                                # speed (first time: uv run asv machine --yes)
 web/build.sh                                  # build the web page, then run pytest again
 python3 -m http.server -d web                 # see the page at http://localhost:8000
