@@ -23,8 +23,10 @@ reaches its dewpoint, so this LCL comes out too high. The LFC can't be below the
 the bubble is warmer than the air right from the cloud base, the LFC lands too high too. The
 energy of the slice between the real LCL and the too-high one is then left out of CAPE and
 added into the CIN sum instead.
-[MetPy PR 4067](https://github.com/Unidata/MetPy/pull/4067) fixes this by giving `lfc()` and
-`el()` the LCL from the real temperature. gridcape copies the bug on purpose
+The bug is reported in [MetPy issue 4260](https://github.com/Unidata/MetPy/issues/4260). Two
+open pull requests fix it by using the LCL from the real temperature:
+[PR 4067](https://github.com/Unidata/MetPy/pull/4067) and
+[PR 4268](https://github.com/Unidata/MetPy/pull/4268). gridcape copies the bug on purpose
 (`src/cape.cpp:164`) so it matches 1.7.1.
 
 ## How it is measured
@@ -76,13 +78,29 @@ In column 8115, CAPE goes from 206.6 to 109.3 while CIN goes from -96.8 to 0.
 To check the script, the energy between the two LFCs was added up separately for columns 4699 (a
 typical one), 16809 and 8115. It matches the script's change in CAPE to 0.001 J/kg in all three.
 
+## Do the two fixes agree?
+
+Yes, on this map. `scripts/lcl_prs.py` runs the real code of both pull requests, and of MetPy's
+`main` branch, on all 24,341 columns (commits from January 2, 2027):
+
+| Compared | Columns that differ at all |
+|---|---:|
+| MetPy 1.7.1 and `main` | 0 |
+| `main` and PR 4067 | 11,918 |
+| `main` and PR 4268 | 11,918 |
+| PR 4067 and PR 4268 | 0 |
+
+So the bug is still in `main`, and the results above hold for both fixes. The two could still
+differ in what wasn't run here: other kinds of CAPE, and the `which_lfc` and `which_el` options.
+
+Neither fix removes negative CAPE ([issue 1336](https://github.com/Unidata/MetPy/issues/1336)).
+MetPy gives it in 42 columns of this map before either fix and in 53 after.
+
 ## Why the answer will be uncertain
 
-- PR 4067 is still open, and no maintainer has reviewed it yet (checked January 2, 2027). The
+- Both PRs are still open, and no maintainer has reviewed either (checked January 2, 2027). The
   fix that gets merged could be different.
   An earlier attempt, PR 4176, was closed.
-- The script copies what the PR *does* on this path, not its exact code. It is checked
-  against one of the PR's numbers, not all of them.
 - This is one map at one time, and only surface-based CAPE. The PR also changes most-unstable
   CAPE, which isn't measured here.
 - The size of the change depends on how far apart the model's pressure levels are, because
@@ -92,5 +110,6 @@ typical one), 16809 and 8115. It matches the script's change in CAPE to 0.001 J/
 ## Rerun it
 
 ```sh
-uv run scripts/lcl_bug.py
+uv run scripts/lcl_bug.py    # the results
+uv run scripts/lcl_prs.py    # the two fixes compared
 ```

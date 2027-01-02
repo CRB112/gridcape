@@ -6,9 +6,10 @@ from Python and in a web browser, and gives the same answers as
 [MetPy](https://github.com/Unidata/MetPy) 1.7.1, the standard Python weather library.
 
 That includes a known MetPy 1.7.1 bug in where the rising air starts to float, which gridcape
-copies on purpose so the answers match. On the test map, the fix proposed in
-[MetPy PR 4067](https://github.com/Unidata/MetPy/pull/4067) changes CAPE or CIN by more than
-1 J/kg or 1% in 37% of columns. [docs/lcl-bug.md](https://github.com/CRB112/gridcape/blob/main/docs/lcl-bug.md)
+copies on purpose so the answers match. Two fixes are proposed, MetPy PRs
+[4067](https://github.com/Unidata/MetPy/pull/4067) and
+[4268](https://github.com/Unidata/MetPy/pull/4268). On the test map they give identical answers,
+and change CAPE or CIN by more than 1 J/kg or 1% in 37% of columns. [docs/lcl-bug.md](https://github.com/CRB112/gridcape/blob/main/docs/lcl-bug.md)
 has the measurements.
 
 ![The gridcape web page: a US map colored by CAPE, with the air column at one point drawn on the right](https://raw.githubusercontent.com/CRB112/gridcape/main/docs/page.png)
